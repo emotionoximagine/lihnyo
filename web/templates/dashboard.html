@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX Trading Bot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Consolas, monospace;
+            background: #0a0e17;
+            color: #c9d1d9;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 20px;
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .dot.green { background: #3fb950; box-shadow: 0 0 6px #3fb950; }
+        .dot.red { background: #f85149; box-shadow: 0 0 6px #f85149; }
+        .dot.yellow { background: #d29922; box-shadow: 0 0 6px #d29922; }
+
+        /* Tabs */
+        .tabs {
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            padding: 0 24px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #8b949e;
+            border-bottom: 2px solid transparent;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .tab:hover { color: #c9d1d9; }
+        .tab.active { color: #58a6ff; border-bottom-color: #58a6ff; }
+
+        /* Content */
+        .content { padding: 20px 24px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .card-label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-value { font-size: 24px; font-weight: 600; margin-top: 4px; }
+        .card-sub { font-size: 12px; color: #8b949e; margin-top: 2px; }
+
+        .green { color: #3fb950; }
+        .red { color: #f85149; }
+        .blue { color: #58a6ff; }
+        .yellow { color: #d29922; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            text-align: left;
+            padding: 8px 12px;
+            background: #161b22;
+            color: #8b949e;
+            font-weight: 500;
+            border-bottom: 1px solid #30363d;
+            position: sticky;
+            top: 0;
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #21262d;
+        }
+        tr:hover td { background: #161b22; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .badge-long { background: #0d4429; color: #3fb950; }
+        .badge-short { background: #490c11; color: #f85149; }
+        .badge-strategy { background: #1c2333; color: #58a6ff; }
+        .badge-regime { background: #2d1f00; color: #d29922; }
+
+        /* Buttons */
+        .btn {
+            padding: 6px 14px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background: #21262d;
+            color: #c9d1d9;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #30363d; border-color: #58a6ff; }
+        .btn-danger { border-color: #f85149; color: #f85149; }
+        .btn-danger:hover { background: #490c11; }
+
+        /* Log */
+        .log-box {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .log-line { white-space: pre-wrap; word-break: break-all; }
+        .log-line.error { color: #f85149; }
+        .log-line.trade { color: #3fb950; }
+        .log-line.warn { color: #d29922; }
+
+        /* Settings */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .setting-group {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .setting-group h3 {
+            font-size: 14px;
+            color: #58a6ff;
+            margin-bottom: 12px;
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #21262d;
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-label { font-size: 13px; color: #8b949e; }
+        .setting-input {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            width: 120px;
+            text-align: right;
+            font-size: 13px;
+        }
+        .setting-input:focus { outline: none; border-color: #58a6ff; }
+        .setting-toggle {
+            width: 36px; height: 20px;
+            background: #30363d;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.2s;
+        }
+        .setting-toggle.on { background: #238636; }
+        .setting-toggle::after {
+            content: '';
+            position: absolute;
+            width: 16px; height: 16px;
+            background: #c9d1d9;
+            border-radius: 50%;
+            top: 2px; left: 2px;
+            transition: 0.2s;
+        }
+        .setting-toggle.on::after { left: 18px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #e6edf3;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #484f58;
+            font-size: 14px;
+        }
+
+        .chart-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            height: 300px;
+            position: relative;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <h1>VORTEX Trading Bot</h1>
+    <div class="status">
+        <span><span class="dot" id="statusDot"></span><span id="statusText">Loading...</span></span>
+        <span id="modeLabel">---</span>
+        <span id="scanCount">Scans: 0</span>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" data-tab="dashboard">Dashboard</div>
+    <div class="tab" data-tab="positions">Positions</div>
+    <div class="tab" data-tab="trades">Trades</div>
+    <div class="tab" data-tab="logs">Logs</div>
+    <div class="tab" data-tab="settings">Settings</div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <!-- Dashboard Tab -->
+    <div class="tab-content active" id="tab-dashboard">
+        <div class="cards" id="statsCards"></div>
+        
+        <div class="section-title">Equity Curve</div>
+        <div class="chart-container">
+            <canvas id="equityChart"></canvas>
+        </div>
+
+        <div class="section-title">Open Positions</div>
+        <div id="dashPositions"></div>
+        <br>
+        <div class="section-title">Strategy Breakdown</div>
+        <div id="strategyBreakdown"></div>
+    </div>
+
+    <!-- Positions Tab -->
+    <div class="tab-content" id="tab-positions">
+        <div class="section-title">Open Positions</div>
+        <div id="positionsTable"></div>
+    </div>
+
+    <!-- Trades Tab -->
+    <div class="tab-content" id="tab-trades">
+        <div class="section-title">Recent Trades</div>
+        <div id="tradesTable"></div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div class="tab-content" id="tab-logs">
+        <div class="section-title">Live Logs</div>
+        <div class="log-box" id="logBox"></div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="tab-settings">
+        <div class="section-title">Configuration</div>
+        <div id="settingsContent"></div>
+        <br>
+        <button class="btn" id="saveConfigBtn" onclick="saveConfig()">Save Config (requires restart)</button>
+        <span id="saveStatus" style="margin-left: 12px; font-size: 13px;"></span>
+    </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────
+let currentConfig = {};
+let autoRefresh = null;
+let equityChart = null;
+
+// ── Tabs ───────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+});
+
+// ── API Helpers ────────────────────────────────
+async function api(path) {
+    try {
+        const r = await fetch('/api/' + path);
+        return await r.json();
+    } catch(e) { return null; }
+}
+
+function pnlClass(v) { return v >= 0 ? 'green' : 'red'; }
+function pnlSign(v) { return v >= 0 ? '+' + v : '' + v; }
+
+// ── Dashboard ──────────────────────────────────
+async function updateDashboard() {
+    const [status, positions, stats, risk] = await Promise.all([
+        api('status'), api('positions'), api('stats'), api('risk')
+    ]);
+
+    // Header status
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    if (status && status.running) {
+        dot.className = 'dot green';
+        txt.textContent = 'Running';
+    } else {
+        dot.className = 'dot red';
+        txt.textContent = 'Stopped';
+    }
+
+    document.getElementById('modeLabel').textContent =
+        status ? (status.paper_mode ? 'PAPER' : 'LIVE') : '---';
+    document.getElementById('scanCount').textContent =
+        'Scans: ' + (status ? status.scan_count : 0);
+
+    // Stats cards
+    if (stats) {
+        document.getElementById('statsCards').innerHTML = `
+            <div class="card">
+                <div class="card-label">Total PnL</div>
+                <div class="card-value ${pnlClass(stats.total_pnl)}">${pnlSign(stats.total_pnl?.toFixed(2))}%</div>
+                <div class="card-sub">Unrealized: ${pnlSign(stats.unrealized_pnl?.toFixed(2))} USDT</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Trades</div>
+                <div class="card-value blue">${stats.total_trades || 0}</div>
+                <div class="card-sub">W: ${stats.wins || 0} / L: ${stats.losses || 0}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Winrate</div>
+                <div class="card-value ${(stats.winrate||0) >= 50 ? 'green' : 'yellow'}">${stats.winrate?.toFixed(1) || 0}%</div>
+                <div class="card-sub">PF: ${stats.profit_factor?.toFixed(2) || '-'}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Positions</div>
+                <div class="card-value blue">${stats.open_positions || 0} / ${status?.max_positions || 10}</div>
+                <div class="card-sub">${(status?.strategies || []).length} strategies</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Max Drawdown</div>
+                <div class="card-value red">${stats.max_drawdown?.toFixed(2) || 0}%</div>
+                <div class="card-sub">Best: ${pnlSign(stats.best_trade?.toFixed(2))}% / Worst: ${stats.worst_trade?.toFixed(2)}%</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Risk Status</div>
+                <div class="card-value ${risk?.daily_stopped ? 'red' : 'green'}">${risk?.daily_stopped ? 'STOPPED' : 'OK'}</div>
+                <div class="card-sub">Daily: ${risk?.daily_pnl?.toFixed(2) || 0}% | Scale: ${risk?.drawdown_scale || 1}x</div>
+            </div>
+        `;
+    }
+
+    // Positions mini-table
+    renderPositionsTable(positions, 'dashPositions', true);
+
+    // Strategy breakdown
+    if (stats && stats.strategy_breakdown) {
+        let html = '<table><tr><th>Strategy</th><th>Trades</th><th>Wins</th><th>Winrate</th><th>PnL</th></tr>';
+        for (const [name, s] of Object.entries(stats.strategy_breakdown)) {
+            html += `<tr>
+                <td><span class="badge badge-strategy">${name}</span></td>
+                <td>${s.trades}</td>
+                <td>${s.wins}</td>
+                <td>${s.winrate}%</td>
+                <td class="${pnlClass(s.pnl)}">${pnlSign(s.pnl?.toFixed(2))}%</td>
+            </tr>`;
+        }
+        html += '</table>';
+        document.getElementById('strategyBreakdown').innerHTML = html;
+    }
+
+    // Equity Curve Chart
+    const trades = await api('trades?limit=100');
+    if (trades && trades.length > 0) {
+        updateEquityChart(trades.reverse());
+    }
+}
+
+function updateEquityChart(trades) {
+    const ctx = document.getElementById('equityChart');
+    if (!ctx) return;
+
+    let cumulative = 0;
+    const data = [{x: 0, y: 0}];
+    
+    trades.forEach((t, i) => {
+        cumulative += t.pnl_pct;
+        data.push({x: i + 1, y: cumulative});
+    });
+
+    if (equityChart) {
+        equityChart.data.labels = data.map(d => d.x);
+        equityChart.data.datasets[0].data = data.map(d => d.y);
+        equityChart.update();
+    } else {
+        equityChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.x),
+                datasets: [{
+                    label: 'Cumulative PnL %',
+                    data: data.map(d => d.y),
+                    borderColor: '#58a6ff',
+                    backgroundColor: 'rgba(88, 166, 255, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { display: false },
+                    y: { 
+                        grid: { color: '#30363d' },
+                        ticks: { color: '#8b949e' }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ── Positions ──────────────────────────────────
+function renderPositionsTable(positions, target, mini = false) {
+    const el = document.getElementById(target);
+    if (!positions || positions.length === 0) {
+        el.innerHTML = '<div class="empty-state">No open positions</div>';
+        return;
+    }
+    let html = `<table>
+        <tr>
+            <th>Pair</th><th>Side</th><th>Entry</th><th>PnL</th>
+            <th>Strategy</th><th>Score</th><th>SL</th><th>TP1</th>
+            <th>BE</th><th>Age</th>${mini ? '' : '<th>Action</th>'}
+        </tr>`;
+    for (const p of positions) {
+        html += `<tr>
+            <td><strong>${p.pair}</strong></td>
+            <td><span class="badge badge-${p.side}">${p.side.toUpperCase()}</span></td>
+            <td>${p.entry}</td>
+            <td class="${pnlClass(p.pnl_pct)}"><strong>${pnlSign(p.pnl_pct)}%</strong><br><small>${pnlSign(p.unrealized_usdt)} $</small></td>
+            <td><span class="badge badge-strategy">${p.strategy}</span></td>
+            <td>${p.score}</td>
+            <td>${p.sl}</td>
+            <td>${p.tp1} ${p.tp1_hit ? '&#10003;' : ''}</td>
+            <td>${p.breakeven ? '&#10003;' : '-'}</td>
+            <td>${p.age}</td>
+            ${mini ? '' : `<td><button class="btn btn-danger" onclick="closePosition('${p.pair}')">Close</button></td>`}
+        </tr>`;
+    }
+    html += '</table>';
+    el.innerHTML = html;
+}
+
+async function updatePositions() {
+    const positions = await api('positions');
+    renderPositionsTable(positions, 'positionsTable');
+}
+
+async function closePosition(pair) {
+    if (!confirm(`Close ${pair}?`)) return;
+    const r = await fetch('/api/close_position', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({pair})
+    });
+    const data = await r.json();
+    if (data.status === 'ok') {
+        alert(`Closed ${pair}: PnL ${data.result.pnl_pct}%`);
+        updateDashboard();
+    } else {
+        alert('Error: ' + (data.error || 'unknown'));
+    }
+}
+
+// ── Trades ─────────────────────────────────────
+async function updateTrades() {
+    const trades = await api('trades?limit=100');
+    const el = document.getElementById('tradesTable');
+    if (!trades || trades.length === 0) {
+        el.innerHTML = '<div class="empty-state">No trades yet</div>';
+        return;
+    }
+    let html = `<table>
+        <tr><th>Pair</th><th>Side</th><th>Entry</th><th>Exit</th><th>PnL</th>
+        <th>R</th><th>Strategy</th><th>Reason</th><th>Duration</th></tr>`;
+    for (const t of trades.reverse()) {
+        html += `<tr>
+            <td><strong>${t.pair}</strong></td>
+            <td><span class="badge badge-${t.side}">${t.side.toUpperCase()}</span></td>
+            <td>${t.entry?.toFixed(6)}</td>
+            <td>${t.exit?.toFixed(6)}</td>
+            <td class="${pnlClass(t.pnl_pct)}"><strong>${pnlSign(t.pnl_pct)}%</strong></td>
+            <td class="${pnlClass(t.r_multiple)}">${pnlSign(t.r_multiple)}R</td>
+            <td><span class="badge badge-strategy">${t.strategy}</span></td>
+            <td>${t.reason}</td>
+            <td>${t.duration}</td>
+        </tr>`;
+    }
+    html += '</table>';
+    el.innerHTML = html;
+}
+
+// ── Logs ───────────────────────────────────────
+async function updateLogs() {
+    const logs = await api('logs?limit=200');
+    const box = document.getElementById('logBox');
+    if (!logs) return;
+    box.innerHTML = logs.map(l => {
+        let cls = 'log-line';
+        if (l.includes('ERROR')) cls += ' error';
+        else if (l.includes('TRADE')) cls += ' trade';
+        else if (l.includes('WARNING')) cls += ' warn';
+        return `<div class="${cls}">${escHtml(l)}</div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+}
+
+function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Settings ───────────────────────────────────
+async function loadSettings() {
+    currentConfig = await api('config');
+    if (!currentConfig) return;
+
+    const el = document.getElementById('settingsContent');
+    let html = '<div class="settings-grid">';
+
+    // General
+    html += settingGroup('General', [
+        settingRow('Paper Mode', 'paper_mode', currentConfig.paper_mode, 'toggle'),
+        settingRow('Paper Balance', 'paper_balance', currentConfig.paper_balance, 'number'),
+        settingRow('Leverage', 'leverage', currentConfig.leverage, 'number'),
+        settingRow('Max Positions', 'max_positions', currentConfig.max_positions, 'number'),
+        settingRow('Position Size %', 'position_size_pct', currentConfig.position_size_pct, 'number'),
+        settingRow('Min Score', 'min_score', currentConfig.min_score, 'number'),
+        settingRow('Scan Interval (sec)', 'scan_interval', currentConfig.scan_interval, 'number'),
+    ]);
+
+    // TP/SL
+    html += settingGroup('TP / SL', [
+        settingRow('SL Multiplier', 'sl_mult', currentConfig.sl_mult, 'number'),
+        settingRow('TP1 Multiplier', 'tp1_mult', currentConfig.tp1_mult, 'number'),
+        settingRow('TP2 Multiplier', 'tp2_mult', currentConfig.tp2_mult, 'number'),
+        settingRow('TP3 Multiplier', 'tp3_mult', currentConfig.tp3_mult, 'number'),
+        settingRow('TP1 Close %', 'tp1_close_pct', currentConfig.tp1_close_pct, 'number'),
+        settingRow('TP2 Close %', 'tp2_close_pct', currentConfig.tp2_close_pct, 'number'),
+        settingRow('Trail ATR Mult', 'trail_atr_mult', currentConfig.trail_atr_mult, 'number'),
+    ]);
+
+    // Strategies
+    const strats = currentConfig.strategies || {};
+    const stratRows = [];
+    for (const [name, cfg] of Object.entries(strats)) {
+        stratRows.push(settingRow(name, `strat_${name}_enabled`, cfg.enabled, 'toggle'));
+    }
+    html += settingGroup('Strategies', stratRows);
+
+    // Timeframes
+    html += settingGroup('Timeframes & Pairs', [
+        settingRow('Primary TF', 'timeframe', currentConfig.timeframe, 'text'),
+        settingRow('Higher TF', 'higher_tf', currentConfig.higher_tf, 'text'),
+        `<div class="setting-row"><span class="setting-label">Pairs (${(currentConfig.pairs||[]).length})</span>
+         <textarea id="cfg_pairs" style="background:#0d1117;border:1px solid #30363d;color:#c9d1d9;
+         width:200px;height:80px;font-size:12px;padding:4px;border-radius:4px;">${(currentConfig.pairs||[]).join('\n')}</textarea></div>`
+    ]);
+
+    html += '</div>';
+    el.innerHTML = html;
+}
+
+function settingGroup(title, rows) {
+    return `<div class="setting-group"><h3>${title}</h3>${rows.join('')}</div>`;
+}
+
+function settingRow(label, key, value, type) {
+    if (type === 'toggle') {
+        return `<div class="setting-row">
+            <span class="setting-label">${label}</span>
+            <div class="setting-toggle ${value ? 'on' : ''}" id="cfg_${key}"
+                 onclick="this.classList.toggle('on')"></div>
+        </div>`;
+    } else if (type === 'number') {
+        return `<div class="setting-row">
+            <span class="setting-label">${label}</span>
+            <input class="setting-input" type="number" step="any" id="cfg_${key}" value="${value || 0}">
+        </div>`;
+    } else {
+        return `<div class="setting-row">
+            <span class="setting-label">${label}</span>
+            <input class="setting-input" type="text" id="cfg_${key}" value="${value || ''}">
+        </div>`;
+    }
+}
+
+async function saveConfig() {
+    // Build config from form
+    const c = {...currentConfig};
+
+    c.paper_mode = document.getElementById('cfg_paper_mode')?.classList.contains('on') ?? true;
+    c.paper_balance = parseFloat(document.getElementById('cfg_paper_balance')?.value) || 10000;
+    c.leverage = parseInt(document.getElementById('cfg_leverage')?.value) || 5;
+    c.max_positions = parseInt(document.getElementById('cfg_max_positions')?.value) || 10;
+    c.position_size_pct = parseFloat(document.getElementById('cfg_position_size_pct')?.value) || 2;
+    c.min_score = parseInt(document.getElementById('cfg_min_score')?.value) || 60;
+    c.scan_interval = parseInt(document.getElementById('cfg_scan_interval')?.value) || 10;
+
+    c.sl_mult = parseFloat(document.getElementById('cfg_sl_mult')?.value) || 1.2;
+    c.tp1_mult = parseFloat(document.getElementById('cfg_tp1_mult')?.value) || 1.5;
+    c.tp2_mult = parseFloat(document.getElementById('cfg_tp2_mult')?.value) || 2.5;
+    c.tp3_mult = parseFloat(document.getElementById('cfg_tp3_mult')?.value) || 4.0;
+    c.tp1_close_pct = parseFloat(document.getElementById('cfg_tp1_close_pct')?.value) || 0.15;
+    c.tp2_close_pct = parseFloat(document.getElementById('cfg_tp2_close_pct')?.value) || 0.20;
+    c.trail_atr_mult = parseFloat(document.getElementById('cfg_trail_atr_mult')?.value) || 2.5;
+
+    c.timeframe = document.getElementById('cfg_timeframe')?.value || '15m';
+    c.higher_tf = document.getElementById('cfg_higher_tf')?.value || '1h';
+
+    const pairsText = document.getElementById('cfg_pairs')?.value || '';
+    c.pairs = pairsText.split('\n').map(p => p.trim()).filter(p => p);
+
+    for (const [name, cfg] of Object.entries(c.strategies || {})) {
+        const el = document.getElementById(`cfg_strat_${name}_enabled`);
+        if (el) cfg.enabled = el.classList.contains('on');
+    }
+
+    const r = await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(c)
+    });
+    const data = await r.json();
+    const st = document.getElementById('saveStatus');
+    if (data.status === 'ok') {
+        st.textContent = 'Saved! Restart bot to apply.';
+        st.style.color = '#3fb950';
+    } else {
+        st.textContent = 'Error: ' + (data.error || 'unknown');
+        st.style.color = '#f85149';
+    }
+    setTimeout(() => { st.textContent = ''; }, 5000);
+}
+
+// ── Auto-refresh ───────────────────────────────
+function startAutoRefresh() {
+    updateDashboard();
+    updatePositions();
+    updateTrades();
+    updateLogs();
+    loadSettings();
+
+    autoRefresh = setInterval(() => {
+        const activeTab = document.querySelector('.tab.active')?.dataset.tab;
+        if (activeTab === 'dashboard') updateDashboard();
+        else if (activeTab === 'positions') { updatePositions(); updateDashboard(); }
+        else if (activeTab === 'trades') updateTrades();
+        else if (activeTab === 'logs') updateLogs();
+    }, 3000);
+}
+
+startAutoRefresh();
+</script>
+</body>
+</html>

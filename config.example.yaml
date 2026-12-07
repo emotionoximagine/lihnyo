@@ -1,0 +1,93 @@
+active_exchange: binance
+ai_veto_enabled: true
+ai_veto_threshold: 0.45
+context_veto_enabled: true
+cooldown_minutes: 30
+daily_loss_limit_pct: 50000.0
+dynamic_params_enabled: true
+exchanges:
+  binance:
+    api_key: ''
+    api_secret: ''
+    testnet: false
+  bybit:
+    api_key: ''
+    api_secret: ''
+    testnet: false
+  htx:
+    api_key: ''
+    api_secret: ''
+higher_tf: 1h
+leverage: 20
+log_level: INFO
+max_consec_losses_cooldown: 5
+max_daily_trades: 300000
+max_new_per_scan: 2
+max_positions: 10
+min_score: 45
+ml_min_samples: 30
+ml_retrain_every: 20
+open_cooldown_sec: 30
+pairs:
+- WIFUSDT
+- TIAUSDT
+- 1000PEPEUSDT
+- SOLUSDT
+- DOTUSDT
+- ETHUSDT
+- LINKUSDT
+- AVAXUSDT
+- ARBUSDT
+paper_balance: 10000.0
+paper_mode: false
+position_size_pct: 20.0
+scan_interval: 10
+sl_mult: 2.0
+strategies:
+  breakout:
+    enabled: true
+    squeeze_bb_width: 0.03
+    volume_confirm_mult: 2.0
+  funding_arb:
+    enabled: true
+    min_funding_rate: 0.05
+  grid:
+    enabled: true
+    grid_levels: 10
+    grid_spacing_pct: 0.5
+  liquidity_sweep:
+    enabled: true
+    liq_cluster_threshold: 100000
+  mean_reversion:
+    bb_period: 20
+    bb_std: 2.0
+    enabled: true
+    rsi_overbought: 70
+    rsi_oversold: 30
+  momentum:
+    adx_min: 25
+    ema_fast: 9
+    ema_slow: 21
+    enabled: true
+    volume_mult: 1.5
+  scalping:
+    enabled: true
+    obi_threshold: 0.6
+    target_pct: 0.15
+  stat_arb:
+    enabled: true
+    lookback: 100
+    z_threshold: 2.0
+telegram_chat_id: ''
+telegram_token: ''
+timeframe: 15m
+tp1_close_pct: 0.15
+tp1_mult: 2.0
+tp2_close_pct: 0.2
+tp2_mult: 3.5
+tp3_mult: 5.0
+trail_atr_mult: 2.0
+trail_start_after_tp1: true
+web_enabled: true
+web_host: 127.0.0.1
+web_port: 5000

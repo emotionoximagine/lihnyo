@@ -1,0 +1,48 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# ══════════════════════════════════════════════════
+#  VORTEX Trading Bot — .gitignore
+# ══════════════════════════════════════════════════
+
+# ── Secrets & Config ──────────────────────────────
+config.yaml
+.env
+.env.*
+
+# ── Python ────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# ── Virtual Environments ─────────────────────────
+venv/
+.venv/
+env/
+.env/
+ENV/
+.conda/
+*.egg-info/
+dist/
+build/
+
+# ── Logs ──────────────────────────────────────────
+logs/
+*.log
+
+# ── Data & Models (user-specific) ─────────────────
+data_save/
+
+# ── IDE & OS ──────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Misc ──────────────────────────────────────────
+run.bat
+python-installer.exe
